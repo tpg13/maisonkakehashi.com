@@ -12,6 +12,7 @@ import { feeSchedule, purchaseFee, LISTING_CHECK_PRICE, TOUR_VISIT_PRICE } from 
 import { GoldButton, Reveal, SectionHeading, ToriiEmblem } from "@/components/site";
 import { cn } from "@/lib/utils";
 import { sendInquiry, RECIPIENT_EMAIL, type SendResult } from "@/lib/email-service";
+import { MIDDAY_SLOTS, EVENING_SLOTS, isSlotAvailable, getAvailableBookingDays } from "@/lib/booking";
 
 // Frame images
 const frameModules = import.meta.glob("@/assets/frame/*.jpg", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
@@ -929,11 +930,6 @@ const contactSchema = z.object({
   message: z.string().trim().min(1).max(1000),
 });
 
-const LUNCH = ["12:00", "12:30", "13:00"];
-const EVENING = ["18:30", "19:00", "19:30", "20:00"];
-
-const RECIPIENT_EMAIL = "contact@maisonkakehashi.com";
-
 export function BookCall() {
   const { t, lang } = useI18n();
   const b = t.book;
@@ -941,16 +937,7 @@ export function BookCall() {
   const formRef = useRef<HTMLFormElement>(null);
   const formContainerRef = useRef<HTMLDivElement>(null);
 
-  const days = useMemo(() => {
-    const out: Date[] = [];
-    const d = new Date();
-    d.setHours(0, 0, 0, 0);
-    while (out.length < 6) {
-      d.setDate(d.getDate() + 1);
-      if (d.getDay() !== 0) out.push(new Date(d));
-    }
-    return out;
-  }, []);
+  const days = useMemo(() => getAvailableBookingDays(7), []);
 
   const [day, setDay] = useState(0);
   const [slot, setSlot] = useState<string | null>(null);
@@ -963,7 +950,7 @@ export function BookCall() {
 
   const dayLabel = (d: Date) => d.toLocaleDateString(lang, { weekday: "short", day: "numeric", month: "short" });
 
-  const activeSlotString = slot ? `${dayLabel(days[day]!)} · ${slot}` : null;
+  const activeSlotString = slot && days[day] ? `${dayLabel(days[day]!)} · ${slot} (GMT+1)` : null;
 
   const handleRequestSlot = () => {
     setBooked(true);
@@ -1040,36 +1027,50 @@ export function BookCall() {
           <div className="border bg-card/60 p-8 md:p-10 shadow-sm">
             <p className="text-muted-foreground">{b.intro}</p>
             <div className="mt-8 text-xs uppercase tracking-[0.3em] text-gold font-semibold">{b.pick}</div>
-            <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-6">
+            <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4 md:grid-cols-7">
               {days.map((d, i) => (
                 <button
                   key={i}
                   type="button"
                   onClick={() => { setDay(i); setSlot(null); setBooked(false); }}
-                  className={cn("border px-2 py-3 text-xs capitalize transition-all duration-200", day === i ? "border-gold bg-gold/20 text-gold font-medium shadow-sm" : "hover:border-gold/60")}
+                  className={cn("border px-2 py-3 text-xs capitalize transition-all duration-200 text-center", day === i ? "border-gold bg-gold/20 text-gold font-medium shadow-sm" : "hover:border-gold/60")}
                 >
                   {dayLabel(d)}
                 </button>
               ))}
             </div>
-            {[[b.lunch, LUNCH], [b.evening, EVENING]].map(([label, slots]) => (
+            {[[b.lunch, MIDDAY_SLOTS], [b.evening, EVENING_SLOTS]].map(([label, slots]) => (
               <div key={label as string} className="mt-8">
-                <div className="text-sm text-muted-foreground">{label as string}</div>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {(slots as string[]).map((s) => (
-                    <button
-                      key={s}
-                      type="button"
-                      onClick={() => { setSlot(s); setBooked(false); }}
-                      className={cn("min-w-20 border px-4 py-2 text-sm transition-all duration-200", slot === s ? "border-gold bg-gold-gradient text-primary-foreground font-semibold shadow-md" : "hover:border-gold/60")}
-                    >
-                      {s}
-                    </button>
-                  ))}
+                <div className="text-sm font-medium text-muted-foreground">{label as string}</div>
+                <div className="mt-3 flex flex-wrap gap-2.5">
+                  {(slots as string[]).map((s) => {
+                    const available = days[day] ? isSlotAvailable(days[day], s) : false;
+                    return (
+                      <button
+                        key={s}
+                        type="button"
+                        disabled={!available}
+                        onClick={() => {
+                          if (!available) return;
+                          setSlot(s);
+                          setBooked(false);
+                        }}
+                        className={cn(
+                          "min-w-32 border px-4 py-2.5 text-xs sm:text-sm font-medium transition-all duration-200",
+                          !available && "opacity-30 cursor-not-allowed border-dashed bg-muted/20 line-through text-muted-foreground select-none",
+                          available && slot === s && "border-gold bg-gold-gradient text-primary-foreground font-semibold shadow-md",
+                          available && slot !== s && "hover:border-gold/60 cursor-pointer"
+                        )}
+                        title={available ? `Select ${s} (GMT+1)` : "Unavailable (requires 72h advance notice)"}
+                      >
+                        {s}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             ))}
-            <p className="mt-6 text-xs text-muted-foreground">{b.tz} · {b.calendly}</p>
+            <p className="mt-6 text-xs text-muted-foreground leading-relaxed">{b.tz} · {b.calendly}</p>
             {slot && (
               <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-border/40 pt-6">
                 <div>
