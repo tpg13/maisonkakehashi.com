@@ -322,7 +322,7 @@ const fr: Dict = {
     confirmed: "Votre demande a été envoyée. Vous recevrez une confirmation par e-mail.",
     calendly: "Réservation en ligne transmise directement à notre équipe pour confirmation.",
     contact: "Ou écrivez-moi",
-    tz: "Tous les horaires sont en GMT+1 (Heure suisse / Europe). Réservation minimum 72h à l'avance.",
+    tz: "Tous les horaires sont en GMT+1 (Suisse / Europe). Réservation minimum 72h à l'avance.",
   },
   faq: {
     eyebrow: "FAQ",
@@ -499,7 +499,7 @@ const it: Dict = {
     confirmed: "La tua richiesta è stata inviata. Riceverai una conferma via e-mail.",
     calendly: "Prenotazione online inviata direttamente al nostro team per conferma.",
     contact: "Oppure scrivimi",
-    tz: "Tutti gli orari sono in GMT+1 (Ora svizzera / europea). Prenotazioni con almeno 72 ore di anticipo.",
+    tz: "Tutti gli orari sono in GMT+1 (Svizzera / Europa). Prenotazioni con almeno 72 ore di anticipo.",
   },
   faq: {
     eyebrow: "FAQ",
@@ -676,7 +676,7 @@ const de: Dict = {
     confirmed: "Ihre Anfrage wurde gesendet. Sie erhalten eine Bestätigung per E-Mail.",
     calendly: "Online-Buchung wird direkt an unser Team zur Bestätigung übermittelt.",
     contact: "Oder schreiben Sie mir",
-    tz: "Alle Zeiten in GMT+1 (Schweizer / Europäische Zeit). Buchungen mit mindestens 72 Std. Vorlauf.",
+    tz: "Alle Zeiten in GMT+1 (Schweiz / Europa). Buchungen mit mindestens 72 Std. Vorlauf.",
   },
   faq: {
     eyebrow: "FAQ",
